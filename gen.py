@@ -96,7 +96,9 @@ def from_ics(urls, start, end):
             elif "calendar.google.com" not in orig and "icloud.com" not in orig:
                 hint = f"not a calendar address ({type(ex).__name__})"
             else:
-                hint = type(ex).__name__
+                kind = "private" if "/private-" in orig else "public" if "/public/" in orig else "other"
+                code = getattr(getattr(ex, "response", None), "status_code", None)
+                hint = f"{type(ex).__name__}, HTTP {code}, address type: {kind}"
             print(f"ICS source {n}: FAILED ({hint})", file=sys.stderr)
             FAILED.append(f"ics{n}")
     return busy
@@ -174,7 +176,11 @@ def main():
         try:
             busy += from_icloud(os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip(), names, start, end)
         except Exception as ex:
-            print(f"iCloud: FAILED ({type(ex).__name__})", file=sys.stderr)
+            import re
+            u, p = os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip()
+            print(f"iCloud: FAILED ({type(ex).__name__}); user looks like e-mail: {'@' in u}; "
+                  f"password looks app-specific (xxxx-xxxx-xxxx-xxxx): {bool(re.fullmatch(r'[a-z]{4}-[a-z]{4}-[a-z]{4}-[a-z]{4}', p))}",
+                  file=sys.stderr)
             FAILED.append("icloud")
     if not urls and not os.environ.get("ICLOUD_USER"):
         sys.exit("no calendar sources configured")
