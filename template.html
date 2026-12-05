@@ -58,7 +58,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 </div></div>
 <script>
 {
-const DATA = /*DATA*/null;
+const INLINE = /*DATA*/null;
 const MO = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arc = (kind) => {
@@ -68,6 +68,7 @@ const arc = (kind) => {
   if (kind === "void") return `<svg viewBox="0 0 84 26"><path d="M8 22 C 26 2, 56 0, 78 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/><path d="M73 4 l6 4 l-6 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return `<svg viewBox="0 0 84 26"><path d="M8 22 C 26 0, 56 0, 74 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>${head}</svg>`;
 };
+const draw = (DATA) => {
 const days = (DATA && DATA.days) || [];
 const rows = [];
 for (let r = 0; r < 3; r++) {
@@ -94,6 +95,11 @@ for (let r = 0; r < 3; r++) {
 }
 document.getElementById("rows").innerHTML = rows.join("");
 if (DATA) document.getElementById("cal").title = "Stand " + DATA.updated;
+};
+draw(INLINE);
+// the page itself is cached up to 10 min by GitHub; data.json with a fresh query is not
+fetch("data.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null)
+  .then(d => { if (d && (!INLINE || d.updated !== INLINE.updated)) draw(d); }).catch(() => {});
 document.getElementById("rows").addEventListener("click", e => {
   const c = e.target.closest(".c"); if (!c) return;
   const was = c.classList.contains("open");

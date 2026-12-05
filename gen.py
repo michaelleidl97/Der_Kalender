@@ -223,6 +223,8 @@ def main():
     payload = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
     with open(os.path.join(here, "site", "index.html"), "w", encoding="utf8") as f:
         f.write(tpl.replace("/*DATA*/null", payload))
+    with open(os.path.join(here, "site", "data.json"), "w", encoding="utf8") as f:
+        json.dump(data, f, ensure_ascii=False)
     print(json.dumps(data, ensure_ascii=False, indent=1)[:3000])
 
 
