@@ -27,6 +27,7 @@ WINDOWS = [
     ("Nachmittag", 15 * 60, 18 * 60),
     ("Früher Abend", 17 * 60 + 30, 20 * 60 + 30),
 ]
+PARTS = [("Vormittag", 7 * 60, 12 * 60), ("Nachmittag", 12 * 60, 17 * 60), ("Abend", 17 * 60, 24 * 60)]
 # open-ended intervals (free until midnight), by latest allowed start
 OPEN = [
     (10 * 60, "Ab Vormittag"),
@@ -202,7 +203,14 @@ def night_kind(free):
 
 def day_view(mins):
     free = [(a, b) for a, b in free_intervals(*DAY, mins) if b - a >= 60]
-    labs = [(b - a, a, label(a, b)) for a, b in free]
+    labs, rest = [], list(free)
+    # two or more free blocks inside one part of the day -> "<Teil> mit Pause"
+    for name, lo, hi in PARTS:
+        inside = [(a, b) for a, b in rest if a >= lo and b <= hi]
+        if len(inside) >= 2:
+            labs.append((sum(b - a for a, b in inside), inside[0][0], f"{name} mit Pause"))
+            rest = [x for x in rest if x not in inside]
+    labs += [(b - a, a, label(a, b)) for a, b in rest]
     labs = sorted([x for x in labs if x[2]], reverse=True)[:2]
     labs = [x[2] for x in sorted(labs, key=lambda x: x[1])]
     hrs = [h for h in (hours(a, b) for a, b in free) if h]
