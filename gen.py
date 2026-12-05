@@ -14,6 +14,7 @@ import requests, icalendar, recurring_ical_events, holidays
 
 TZ = ZoneInfo("Europe/Vienna")
 FAILED = []
+ALLDAY = {}                          # single-day all-day entries by TRANSP (log counts only)
 DAY = (7 * 60, 24 * 60)             # waking window
 NIGHT = (0, 7 * 60)
 
@@ -56,9 +57,13 @@ def busy_from_calendar(cal, start, end):
             continue
         ds = ev.get("DTSTART").dt
         if not isinstance(ds, dt.datetime):
-            # all-day: single days (birthdays, notes) stay free; trips of 2+ days block everything
+            # all-day: trips of 2+ days always block; single days only if set to "Beschäftigt"
+            # (Google/Apple create all-day entries as "Frei", so birthdays and notes stay free)
             de = ev.get("DTEND").dt if ev.get("DTEND") else ds + dt.timedelta(days=1)
-            if (de - ds).days >= 2:
+            transp = str(ev.get("TRANSP", "")).upper() or "NONE"
+            if (de - ds).days < 2:
+                ALLDAY[transp] = ALLDAY.get(transp, 0) + 1
+            if (de - ds).days >= 2 or transp == "OPAQUE":
                 out.append((dt.datetime.combine(ds, dt.time(), TZ), dt.datetime.combine(de, dt.time(), TZ)))
             continue
         if str(ev.get("TRANSP", "")).upper() == "TRANSPARENT":
@@ -87,7 +92,8 @@ def from_ics(urls, start, end):
                 r.raise_for_status()
                 raw = r.content
             got = busy_from_calendar(icalendar.Calendar.from_ical(raw), start, end)
-            print(f"ICS source {n}: ok, {len(got)} busy blocks", file=sys.stderr)
+            print(f"ICS source {n}: ok, {len(got)} busy blocks, single all-day: {ALLDAY}", file=sys.stderr)
+            ALLDAY.clear()
             busy += got
         except Exception as ex:
             # never echo the URL itself (it is a private address)
@@ -121,7 +127,7 @@ def from_icloud(user, pw, names, start, end):
             for it in items:
                 busy += busy_from_calendar(icalendar.Calendar.from_ical(it.data), start, end)
     # count only: workflow logs of a public repo are public
-    print(f"iCloud: {len(used)} calendars, {len(busy)} busy blocks", file=sys.stderr)
+    print(f"iCloud: {len(used)} calendars, {len(busy)} busy blocks, single all-day: {ALLDAY}", file=sys.stderr)
     return busy
 
 
