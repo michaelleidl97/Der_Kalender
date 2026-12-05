@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 import requests, icalendar, recurring_ical_events, holidays
 
 TZ = ZoneInfo("Europe/Vienna")
+FAILED = []
 DAY = (7 * 60, 24 * 60)             # waking window
 NIGHT = (0, 7 * 60)
 
@@ -73,14 +74,25 @@ def busy_from_calendar(cal, start, end):
 
 def from_ics(urls, start, end):
     busy = []
-    for url in urls:
-        if os.path.isfile(url):  # local file, for testing
-            raw = open(url, "rb").read()
-        else:
-            r = requests.get(url.replace("webcal://", "https://"), timeout=30)
-            r.raise_for_status()
-            raw = r.content
-        busy += busy_from_calendar(icalendar.Calendar.from_ical(raw), start, end)
+    for n, url in enumerate(urls, 1):
+        try:
+            if os.path.isfile(url):  # local file, for testing
+                raw = open(url, "rb").read()
+            else:
+                url = url.replace("webcal://", "https://")
+                if "://" not in url:
+                    url = "https://" + url.lstrip("/")
+                r = requests.get(url, timeout=30)
+                r.raise_for_status()
+                raw = r.content
+            got = busy_from_calendar(icalendar.Calendar.from_ical(raw), start, end)
+            print(f"ICS source {n}: ok, {len(got)} busy blocks", file=sys.stderr)
+            busy += got
+        except Exception as ex:
+            # never echo the URL itself (it is a private address)
+            hint = "looks like an e-mail/calendar id, not the iCal address" if "@" in url and "/" not in url else type(ex).__name__
+            print(f"ICS source {n}: FAILED ({hint})", file=sys.stderr)
+            FAILED.append(f"ics{n}")
     return busy
 
 
@@ -95,12 +107,13 @@ def from_icloud(user, pw, names, start, end):
             try:
                 items = c.search(start=start, end=end, event=True, expand=False)
             except Exception as ex:  # reminders lists etc.
-                print(f"skip {name!r}: {ex}", file=sys.stderr)
+                print(f"skip one calendar: {type(ex).__name__}", file=sys.stderr)
                 continue
             used.append(name)
             for it in items:
                 busy += busy_from_calendar(icalendar.Calendar.from_ical(it.data), start, end)
-    print("iCloud calendars used:", used, file=sys.stderr)
+    # count only: workflow logs of a public repo are public
+    print(f"iCloud: {len(used)} calendars, {len(busy)} busy blocks", file=sys.stderr)
     return busy
 
 
@@ -152,9 +165,16 @@ def main():
         busy += from_ics(urls, start, end)
     if os.environ.get("ICLOUD_USER") and os.environ.get("ICLOUD_APP_PW"):
         names = [n.strip() for n in os.environ.get("ICLOUD_CALENDARS", "").split(",") if n.strip()]
-        busy += from_icloud(os.environ["ICLOUD_USER"], os.environ["ICLOUD_APP_PW"], names, start, end)
+        try:
+            busy += from_icloud(os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip(), names, start, end)
+        except Exception as ex:
+            print(f"iCloud: FAILED ({type(ex).__name__})", file=sys.stderr)
+            FAILED.append("icloud")
     if not urls and not os.environ.get("ICLOUD_USER"):
         sys.exit("no calendar sources configured")
+    if FAILED:
+        # don't publish a calendar that silently misses someone's appointments
+        sys.exit("sources failed: " + ", ".join(FAILED))
 
     at_hol = holidays.country_holidays("AT", years={d0.year, d1.year})
     days = []
