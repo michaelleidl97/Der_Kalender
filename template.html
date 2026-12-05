@@ -35,15 +35,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 .head,.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gap)}
 .head{padding-bottom:8px;font:500 13px Jost,sans-serif;color:var(--mute);text-align:center;letter-spacing:.02em}
 .row{margin-top:44px}
-.c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px;display:flex;flex-direction:column;cursor:pointer;outline:none;transition:transform .2s}
-.c:focus-visible{box-shadow:0 0 0 2px var(--red)}
+.c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px;display:flex;flex-direction:column;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
 .n{font:600 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
 .n small{font:500 13px Jost,sans-serif;margin-left:6px;vertical-align:4px}
 .hol{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
 .l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif}
 .l span{display:block}.l span+span{margin-top:4px}
 .h{max-height:0;overflow:hidden;opacity:0;font-size:13px;color:var(--mute);transition:max-height .25s,opacity .25s;white-space:nowrap}
-.c:hover .h,.c.open .h{max-height:40px;opacity:1;margin-top:6px}
+.c:hover .h{max-height:40px;opacity:1;margin-top:6px}
 .c.some{background:var(--light)}.c.some .n,.c.some .l{color:var(--lightink)}.c.some .h{color:var(--lightink);opacity:.75}
 .c.eve{background:var(--red)}.c.full{background:var(--violet)}
 .c.eve .n,.c.eve .hol,.c.eve .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}
@@ -136,7 +135,7 @@ const draw = () => {
       let marks = "";
       if (c === 0 && d.night) marks += `<div class="nt in">${arc("in")}</div>`;
       if (next && next.night) marks += `<div class="nt out${c === 6 ? " void" : ""}"><b>${NIGHT[next.night] || ""}</b>${arc(c === 6 ? "void" : "out")}</div>`;
-      cells.push(`<div class="${cls}" tabindex="0">
+      cells.push(`<div class="${cls}">
         ${marks}
         <div class="n">${dd}${month}</div>
         ${d.holiday ? `<div class="hol">${esc(d.holiday)}</div>` : ""}
@@ -153,15 +152,6 @@ draw();
 // the page itself is cached up to 10 min by GitHub; data.json with a fresh query is not
 fetch("data.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null)
   .then(d => { if (d && (!INLINE || d.updated !== INLINE.updated)) { DATA = d; draw(); } }).catch(() => {});
-document.getElementById("rows").addEventListener("click", e => {
-  const c = e.target.closest(".c"); if (!c) return;
-  const was = c.classList.contains("open");
-  document.querySelectorAll(".c.open").forEach(x => x.classList.remove("open"));
-  if (!was) c.classList.add("open");
-});
-document.getElementById("rows").addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("c")) { e.preventDefault(); e.target.click(); }
-});
 }
 </script>
 </body>
