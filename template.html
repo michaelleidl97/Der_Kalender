@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Unsere Zeit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, classic, quiet
    IDEA: a pocket calendar two people share; nights are little bridges from one day to the next
    PICTURE: 3 × 7 grid; whole free evenings bordeaux, whole free days violet, other free time palest red, busy grey
-   COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Cormorant Garamond + Jost
+   COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Inter only, clean and bold like a printed wall calendar
    LAYOUT: calendar picker top right, weekday header, three week rows, nights arc between cells */
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#111012);--ink:light-dark(#1d1a1b,#f1eeee);--mute:light-dark(#8b8687,#8c8687);
@@ -19,13 +19,16 @@
  --red:light-dark(#7b1124,#8e1a2e);--arc:light-dark(#7b1124,#d02a45);--light:light-dark(#fbe9ea,#361a1e);--lightink:light-dark(#7b1124,#f1c7cd);--violet:light-dark(#4c2470,#5b2d86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui,sans-serif}
-.box{margin:clamp(10px,3vw,36px) auto;width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));border:1.5px solid light-dark(#000,var(--ink));background:transparent;padding:clamp(12px,2.5vw,28px) clamp(8px,2vw,24px) clamp(18px,3vw,36px)}
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-bottom:clamp(14px,3vw,24px)}
-h1{margin:0;font:600 clamp(26px,6vw,40px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;white-space:nowrap}
-.cal{--gap:30px;position:relative;width:760px;margin:0 auto;padding:0 64px}
-.pick{position:relative;margin-left:auto;font:500 12px Jost,sans-serif;color:var(--mute)}
-.pick summary{list-style:none;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:999px;user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.box{margin:clamp(10px,3vw,36px) auto;width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));padding:0 0 clamp(18px,3vw,36px)}
+.top{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px 12px;margin-bottom:clamp(14px,3vw,24px)}
+.hd{width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));margin:clamp(18px,4vw,40px) auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px}
+h1{margin:0;white-space:nowrap;font:800 clamp(24px,6vw,38px)/1 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
+.hd+.box{margin-top:clamp(14px,3vw,24px)}
+.fit{position:relative;overflow:hidden}
+.cal{--gap:26px;position:relative;width:840px;margin:0 auto;padding:0 54px;transform-origin:0 0}
+.pick{position:relative;margin-left:auto;font:500 12px "Inter",system-ui,-apple-system,sans-serif;color:var(--mute)}
+.pick summary{list-style:none;cursor:pointer;padding:5px 10px;font-size:11px;border:1px solid var(--line);border-radius:999px;user-select:none}
 .pick summary::-webkit-details-marker{display:none}
 .pick summary::after{content:"";display:inline-block;width:6px;height:6px;margin-left:9px;vertical-align:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 .pick[open] summary{color:var(--ink)}
@@ -34,15 +37,15 @@ h1{margin:0;font:600 clamp(26px,6vw,40px)/1 "Cormorant Garamond",Georgia,serif;l
 .pick label:hover{background:var(--cell)}
 .pick input{accent-color:var(--red);margin:0}
 .head,.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gap)}
-.head{padding-bottom:8px;font:500 13px Jost,sans-serif;color:var(--mute);text-align:center;letter-spacing:.02em}
-.row{margin-top:44px}
-.c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px;display:flex;flex-direction:column;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
-.n{font:600 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
-.n small{font:500 13px Jost,sans-serif;margin-left:6px;vertical-align:4px}
-.hol{font-size:9.5px;line-height:1.15;margin-top:3px;opacity:.6;color:var(--mute);letter-spacing:.01em}
-.l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif}
+.head{padding-bottom:10px;border-bottom:1px solid var(--line);font:600 12px "Inter",system-ui,-apple-system,sans-serif;color:var(--ink);text-align:center;letter-spacing:.06em;text-transform:uppercase}
+.row{margin-top:42px}
+.c{position:relative;min-height:118px;border-radius:10px;background:var(--cell);padding:9px 8px;display:flex;flex-direction:column;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
+.n{font:700 22px/1 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:var(--mute)}
+.n small{font:600 10px "Inter",system-ui,-apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;vertical-align:3px}
+.hol{font-size:9px;font-weight:500;line-height:1.15;margin-top:3px;opacity:.6;color:var(--mute);letter-spacing:.01em}
+.l{margin-top:auto;font:600 12.5px/1.2 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
 .l span{display:block}.l span+span{margin-top:4px}
-.h{max-height:0;overflow:hidden;opacity:0;font-size:13px;line-height:1.25;color:var(--mute);transition:max-height .25s,opacity .25s}
+.h{max-height:0;overflow:hidden;opacity:0;font-size:11.5px;font-weight:500;line-height:1.25;color:var(--mute);transition:max-height .25s,opacity .25s}
 .h span{display:block;white-space:nowrap}
 .c:hover .h{max-height:80px;opacity:1;margin-top:6px}
 .c.some{background:var(--light)}.c.some .n,.c.some .l{color:var(--lightink)}.c.some .h{color:var(--lightink);opacity:.75}
@@ -56,7 +59,7 @@ h1{margin:0;font:600 clamp(26px,6vw,40px)/1 "Cormorant Garamond",Georgia,serif;l
 .nt.out{right:calc(-42px - var(--gap)/2)}
 .nt.in{left:calc(-42px - var(--gap)/2)}
 .nt svg{position:absolute;left:0;bottom:0;width:84px;height:26px;overflow:visible}
-.nt b{position:absolute;left:-30px;right:-30px;top:-6px;font:italic 500 14px "Cormorant Garamond",Georgia,serif;white-space:nowrap}
+.nt b{position:absolute;left:-30px;right:-30px;top:-6px;font:500 11px "Inter",system-ui,-apple-system,sans-serif;white-space:nowrap}
 .nt.void svg{opacity:.75}
 .nt i{font-style:normal;font-size:15px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nt i{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}}
@@ -70,12 +73,12 @@ h1{margin:0;font:600 clamp(26px,6vw,40px)/1 "Cormorant Garamond",Georgia,serif;l
  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
   <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--arc)"/></marker>
 </defs></svg>
+<div class="hd"><h1>Der Kalender</h1><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
 <div class="box" id="box">
- <div class="top"><h1>Der Kalender</h1><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
- <div class="cal" id="cal">
+ <div class="fit" id="fit"><div class="cal" id="cal">
  <div class="head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
  <div id="rows"></div>
-</div></div>
+</div></div></div>
 <script>
 {
 const INLINE = /*DATA*/null;
@@ -94,11 +97,14 @@ let DATA = INLINE;
 const fit = () => {
   const box = document.getElementById("box"), cal = document.getElementById("cal"), cs = getComputedStyle(box);
   const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const w = Math.max(760, Math.min(1080, avail));
+  const w = Math.max(840, Math.min(1080, avail)), z = Math.min(1, avail / w);
   cal.style.width = w + "px";
-  cal.style.zoom = Math.min(1, avail / w);
+  cal.style.transform = z < 1 ? `scale(${z})` : "";
+  cal.style.margin = z < 1 ? "0" : "0 auto";
+  document.getElementById("fit").style.height = cal.offsetHeight * z + "px";
 };
-fit(); addEventListener("resize", fit);
+addEventListener("resize", fit);
+if (document.fonts) document.fonts.ready.then(fit);
 const KEY = "unsere-zeit-kalender";
 const chosen = () => {
   const all = (DATA && DATA.sources) || [];
@@ -158,6 +164,7 @@ const draw = () => {
   }
   document.getElementById("rows").innerHTML = rows.join("");
   if (DATA) document.getElementById("cal").title = "Stand " + DATA.updated;
+  fit();
 };
 draw();
 // the page itself is cached up to 10 min by GitHub; data.json with a fresh query is not
