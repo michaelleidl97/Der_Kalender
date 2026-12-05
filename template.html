@@ -10,13 +10,13 @@
 <style>
 /* VOICE: tender, classic, quiet
    IDEA: a pocket calendar two people share; nights are little bridges from one day to the next
-   PICTURE: 3 × 7 grid; free time fills bordeaux, whole free days violet, busy days stay grey
+   PICTURE: 3 × 7 grid; whole free evenings bordeaux, whole free days violet, other free time palest red, busy grey
    COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Cormorant Garamond + Jost
    LAYOUT: calendar picker top right, weekday header, three week rows, nights arc between cells */
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#111012);--ink:light-dark(#1d1a1b,#f1eeee);--mute:light-dark(#8b8687,#8c8687);
  --cell:light-dark(#f1f0f0,#1c1a1b);--line:light-dark(#e3e0e0,#2c292a);
- --red:light-dark(#7b1124,#8e1a2e);--arc:light-dark(#7b1124,#d02a45);--violet:light-dark(#4c2470,#5b2d86)}
+ --red:light-dark(#7b1124,#8e1a2e);--arc:light-dark(#7b1124,#d02a45);--light:light-dark(#fbe9ea,#361a1e);--lightink:light-dark(#7b1124,#f1c7cd);--violet:light-dark(#4c2470,#5b2d86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui,sans-serif}
@@ -44,9 +44,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 .l span{display:block}.l span+span{margin-top:4px}
 .h{max-height:0;overflow:hidden;opacity:0;font-size:13px;color:var(--mute);transition:max-height .25s,opacity .25s;white-space:nowrap}
 .c:hover .h,.c.open .h{max-height:40px;opacity:1;margin-top:6px}
-.c.some{background:var(--red)}.c.full{background:var(--violet)}
-.c.some .n,.c.some .hol,.c.some .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}
-.c.some .h,.c.full .h{color:rgb(255 255 255/.78)}
+.c.some{background:var(--light)}.c.some .n,.c.some .l{color:var(--lightink)}.c.some .h{color:var(--lightink);opacity:.75}
+.c.eve{background:var(--red)}.c.full{background:var(--violet)}
+.c.eve .n,.c.eve .hol,.c.eve .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}
+.c.eve .h,.c.full .h{color:rgb(255 255 255/.78)}
 .c.today{box-shadow:0 0 0 2px var(--ink)}
 .c.past{opacity:.35;filter:grayscale(1)}
 .c:hover{transform:translateY(-2px)}
@@ -77,6 +78,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 {
 const INLINE = /*DATA*/null;
 const MO = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+// labels whose free time runs from ≤17:30 to midnight = a whole evening
+const EVE = ["Ganzer Abend", "Ab Nachmittag", "Ab frühem Nachmittag", "Ab Mittag", "Ab Vormittag"];
 const NIGHT = {full: "<i>🖤</i>", early: "Early Bird", late: "Late Night Cuddles"};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arc = (kind) => {
@@ -126,7 +129,8 @@ const draw = () => {
       const i = r * 7 + c, d = days[i]; if (!d) continue;
       const [y, m, dd] = d.date.split("-").map(Number);
       const full = d.labels.includes("Ganztag");
-      const cls = ["c", full ? "full" : d.labels.length ? "some" : "", d.today ? "today" : "", d.past ? "past" : ""].join(" ");
+      const eve = d.labels.some(l => EVE.includes(l));
+      const cls = ["c", full ? "full" : eve ? "eve" : d.labels.length ? "some" : "", d.today ? "today" : "", d.past ? "past" : ""].join(" ");
       const month = (i === 0 || dd === 1) ? `<small>${MO[m - 1]}</small>` : "";
       const next = days[i + 1];
       let marks = "";
