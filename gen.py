@@ -75,6 +75,7 @@ def busy_from_calendar(cal, start, end):
 def from_ics(urls, start, end):
     busy = []
     for n, url in enumerate(urls, 1):
+        orig = url
         try:
             if os.path.isfile(url):  # local file, for testing
                 raw = open(url, "rb").read()
@@ -90,7 +91,12 @@ def from_ics(urls, start, end):
             busy += got
         except Exception as ex:
             # never echo the URL itself (it is a private address)
-            hint = "looks like an e-mail/calendar id, not the iCal address" if "@" in url and "/" not in url else type(ex).__name__
+            if "@" in orig and "/" not in orig:
+                hint = "looks like an e-mail/calendar id, not the iCal address"
+            elif "calendar.google.com" not in orig and "icloud.com" not in orig:
+                hint = f"not a calendar address ({type(ex).__name__})"
+            else:
+                hint = type(ex).__name__
             print(f"ICS source {n}: FAILED ({hint})", file=sys.stderr)
             FAILED.append(f"ics{n}")
     return busy
