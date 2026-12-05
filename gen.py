@@ -204,9 +204,10 @@ def night_kind(free):
 def day_view(mins):
     free = [(a, b) for a, b in free_intervals(*DAY, mins) if b - a >= 60]
     labs, rest = [], list(free)
-    # two or more free blocks inside one part of the day -> "<Teil> mit Pause"
+    # two or more real (>= 2 h, i.e. also shown as hours) free blocks inside one part of the day
+    # -> "<Teil> mit Pause"; a short gap like 17:00–18:15 doesn't make an evening "with a pause"
     for name, lo, hi in PARTS:
-        inside = [(a, b) for a, b in rest if a >= lo and b <= hi]
+        inside = [(a, b) for a, b in rest if a >= lo and b <= hi and hours(a, b)]
         if len(inside) >= 2:
             labs.append((sum(b - a for a, b in inside), inside[0][0], f"{name} mit Pause"))
             rest = [x for x in rest if x not in inside]
