@@ -16,7 +16,7 @@ TZ = ZoneInfo("Europe/Vienna")
 FAILED = []
 ALLDAY = {}                          # single-day all-day entries by TRANSP (log counts only)
 DAY = (7 * 60, 24 * 60)             # waking window
-NIGHT = (0, 7 * 60)
+NIGHT = (0, 8 * 60)
 
 # (label, start, end) – closed windows that must be fully free
 WINDOWS = [
@@ -110,9 +110,30 @@ def from_ics(urls, start, end):
     return busy
 
 
+OWN_ICLOUD = "Michael_iCloud"
+PROPS = ('<?xml version="1.0" encoding="utf-8"?><d:propfind xmlns:d="DAV:" xmlns:cs="http://calendarserver.org/ns/">'
+         '<d:prop><d:resourcetype/><cs:invite/></d:prop></d:propfind>')
+
+
+def icloud_group(client, cal):
+    """Own calendars -> OWN_ICLOUD; calendars someone shares with this Apple ID -> "<Firstname>_iCloud"."""
+    import xml.etree.ElementTree as ET
+    CS = "{http://calendarserver.org/ns/}"
+    try:
+        raw = client.propfind(str(cal.url), PROPS, 0).raw
+        root = ET.fromstring(raw.encode() if isinstance(raw, str) else raw)
+        if root.find(f".//{{DAV:}}resourcetype/{CS}shared") is None:
+            return OWN_ICLOUD
+        cn = root.find(f".//{CS}organizer/{CS}common-name")
+        first = (cn.text or "").split()[0] if cn is not None and (cn.text or "").strip() else ""
+        return f"{first}_iCloud" if first else "Partnerin_iCloud"
+    except Exception:
+        return OWN_ICLOUD
+
+
 def from_icloud(user, pw, names, start, end):
     import caldav
-    busy, used = [], []
+    groups, own, shared = {}, 0, 0
     with caldav.DAVClient(url="https://caldav.icloud.com", username=user, password=pw) as client:
         for c in client.principal().calendars():
             name = (c.get_display_name() or "").strip()
@@ -123,12 +144,15 @@ def from_icloud(user, pw, names, start, end):
             except Exception as ex:  # reminders lists etc.
                 print(f"skip one calendar: {type(ex).__name__}", file=sys.stderr)
                 continue
-            used.append(name)
+            g = icloud_group(client, c)
+            own, shared = own + (g == OWN_ICLOUD), shared + (g != OWN_ICLOUD)
+            busy = groups.setdefault(g, [])
             for it in items:
                 busy += busy_from_calendar(icalendar.Calendar.from_ical(it.data), start, end)
-    # count only: workflow logs of a public repo are public
-    print(f"iCloud: {len(used)} calendars, {len(busy)} busy blocks, single all-day: {ALLDAY}", file=sys.stderr)
-    return busy
+    # counts only: workflow logs of a public repo are public
+    n = sum(len(b) for b in groups.values())
+    print(f"iCloud: {own} own + {shared} shared calendars, {n} busy blocks, single all-day: {ALLDAY}", file=sys.stderr)
+    return groups
 
 
 def free_intervals(lo, hi, busy):
@@ -145,7 +169,7 @@ def free_intervals(lo, hi, busy):
 
 def label(s, e):
     if s <= 7 * 60 and e >= 23 * 60:
-        return "Den ganzen Tag"
+        return "Ganztag"
     if e >= 23 * 60:
         for latest, name in OPEN:
             if s <= latest:
@@ -162,6 +186,29 @@ def label(s, e):
     return first[0] if first is last else f"{first[0]} bis {last[0]}"
 
 
+def night_kind(free):
+    """free = free intervals within 00–08 of a day (the night INTO that day)."""
+    if not free:
+        return None
+    a, b = free[0]
+    if a == 0 and b >= 8 * 60:
+        return "full"                       # nothing before 8
+    if a == 0 and b >= 6 * 60:
+        return "early"                      # first appointment between 6 and 8
+    if any(0 < a <= 3 * 60 and b >= 7 * 60 for a, b in free):
+        return "late"                       # busy past midnight, then free until morning
+    return None
+
+
+def day_view(mins):
+    free = [(a, b) for a, b in free_intervals(*DAY, mins) if b - a >= 60]
+    labs = [(b - a, a, label(a, b)) for a, b in free]
+    labs = sorted([x for x in labs if x[2]], reverse=True)[:2]
+    labs = [x[2] for x in sorted(labs, key=lambda x: x[1])]
+    hrs = [h for h in (hours(a, b) for a, b in free) if h]
+    return [labs, hrs, night_kind(free_intervals(*NIGHT, mins))]
+
+
 def hours(s, e):
     a, b = -(-s // 60), e // 60
     return f"{a}–{b}" if b - a >= 2 else None
@@ -173,14 +220,15 @@ def main():
     start = dt.datetime.combine(d0, dt.time(), TZ) - dt.timedelta(days=1)
     end = dt.datetime.combine(d1, dt.time(), TZ) + dt.timedelta(days=1)
 
-    busy = []
+    sources = {}                          # name -> busy list
     urls = os.environ.get("ICS_URLS", "").split()
     if urls:
-        busy += from_ics(urls, start, end)
+        sources["Michael_Gmail"] = from_ics(urls, start, end)
     if os.environ.get("ICLOUD_USER") and os.environ.get("ICLOUD_APP_PW"):
         names = [n.strip() for n in os.environ.get("ICLOUD_CALENDARS", "").split(",") if n.strip()]
         try:
-            busy += from_icloud(os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip(), names, start, end)
+            got = from_icloud(os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip(), names, start, end)
+            sources.update(sorted(got.items(), key=lambda kv: kv[0] != OWN_ICLOUD))
         except Exception as ex:
             import re
             u, p = os.environ["ICLOUD_USER"].strip(), os.environ["ICLOUD_APP_PW"].strip()
@@ -194,29 +242,25 @@ def main():
         # don't publish a calendar that silently misses someone's appointments
         sys.exit("sources failed: " + ", ".join(FAILED))
 
+    names = list(sources)
     at_hol = holidays.country_holidays("AT", years={d0.year, d1.year})
     days = []
     for i in range(22):  # one extra day so the last night is known
         d = d0 + dt.timedelta(days=i)
         base = dt.datetime.combine(d, dt.time(), TZ)
-        mins = [((a - base).total_seconds() // 60, (b - base).total_seconds() // 60) for a, b in busy]
-        mins = [(int(a), int(b)) for a, b in mins]
-        hol = d in at_hol  # work hours now live in the Google calendar itself ("Arbeit")
-        free = [(a, b) for a, b in free_intervals(*DAY, mins) if b - a >= 60]
-        labs = [(b - a, a, label(a, b)) for a, b in free]
-        labs = sorted([x for x in labs if x[2]], reverse=True)[:2]
-        labs = [x[2] for x in sorted(labs, key=lambda x: x[1])]
-        night = free_intervals(*NIGHT, mins) == [NIGHT]
+        mins = [[(int((a - base).total_seconds() // 60), int((b - base).total_seconds() // 60)) for a, b in sources[n]]
+                for n in names]
+        # every combination of calendars (bitmask over names), so the page can switch instantly
+        v = {m: day_view([x for k in range(len(names)) if m >> k & 1 for x in mins[k]])
+             for m in range(1, 2 ** len(names))}
         days.append({
             "date": d.isoformat(),
             "past": d < now.date(),
             "today": d == now.date(),
-            "holiday": at_hol.get(d) if hol else None,
-            "labels": labs,
-            "hours": [h for h in (hours(a, b) for a, b in free) if h],
-            "night": night,  # night INTO this day (00–07) is free
+            "holiday": at_hol.get(d),
+            "v": v,
         })
-    data = {"updated": now.strftime("%d.%m. %H:%M"), "days": days}
+    data = {"updated": now.strftime("%d.%m. %H:%M"), "sources": names, "days": days}
     here = os.path.dirname(os.path.abspath(__file__))
     tpl = open(os.path.join(here, "template.html"), encoding="utf8").read()
     os.makedirs(os.path.join(here, "site"), exist_ok=True)

@@ -9,50 +9,66 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, classic, quiet
-   IDEA: a wine-red pocket calendar two people share; nights are little bridges from one day to the next
-   PICTURE: 3 × 7 grid, free days glow wine-red, arcs with "Nacht 🖤" span the gaps
-   COLOUR and TYPE: white, warm greys, one deep wine; Cormorant Garamond + Jost
-   LAYOUT: weekday header, three week rows, nights between cells, row breaks arc into the margin */
+   IDEA: a pocket calendar two people share; nights are little bridges from one day to the next
+   PICTURE: 3 × 7 grid on white and grey, free time written in deep red, whole free days in violet
+   COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Cormorant Garamond + Jost
+   LAYOUT: calendar picker top right, weekday header, three week rows, nights arc between cells */
 :root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#131011);--ink:light-dark(#2b2326,#f2ecee);--mute:light-dark(#8d8487,#8f8689);
- --cell:light-dark(#f4f2f2,#1d191a);--line:light-dark(#e7e2e3,#2b2527);
- --wine:light-dark(#7b1124,#a8213a);--tint:light-dark(#f7e8eb,#3a1820);--tintink:light-dark(#6b0f1f,#f0c9d0)}
+ --bg:light-dark(#ffffff,#111012);--ink:light-dark(#1d1a1b,#f1eeee);--mute:light-dark(#8b8687,#8c8687);
+ --cell:light-dark(#f1f0f0,#1c1a1b);--line:light-dark(#e3e0e0,#2c292a);
+ --red:light-dark(#8e0f22,#d02a45);--violet:light-dark(#4c2470,#6e3ba3)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui,sans-serif}
-.wrap{overflow-x:auto;padding:clamp(18px,4vw,48px) 0 40px}
+.wrap{overflow-x:auto;padding:clamp(14px,3vw,36px) 0 40px}
 .cal{--gap:30px;position:relative;width:max(760px,min(1080px,100%));margin:0 auto;padding:0 64px}
+.top{display:flex;justify-content:flex-end;margin-bottom:14px}
+.pick{position:relative;font:500 13px Jost,sans-serif;color:var(--mute)}
+.pick summary{list-style:none;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:999px;user-select:none}
+.pick summary::-webkit-details-marker{display:none}
+.pick summary::after{content:"";display:inline-block;width:6px;height:6px;margin-left:9px;vertical-align:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.pick[open] summary{color:var(--ink)}
+.pick .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:100%;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.12)}
+.pick label{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:var(--ink);white-space:nowrap;cursor:pointer}
+.pick label:hover{background:var(--cell)}
+.pick input{accent-color:var(--red);margin:0}
 .head,.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gap)}
 .head{padding-bottom:8px;font:500 13px Jost,sans-serif;color:var(--mute);text-align:center;letter-spacing:.02em}
 .row{margin-top:44px}
-.c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px 12px 12px;display:flex;flex-direction:column;cursor:pointer;outline:none;transition:transform .2s}
-.c:focus-visible{box-shadow:0 0 0 2px var(--wine)}
+.c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px;display:flex;flex-direction:column;cursor:pointer;outline:none;transition:transform .2s}
+.c:focus-visible{box-shadow:0 0 0 2px var(--red)}
 .n{font:600 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
 .n small{font:500 13px Jost,sans-serif;margin-left:6px;vertical-align:4px}
 .hol{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
-.l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif}
+.l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif;color:var(--red)}
 .l span{display:block}.l span+span{margin-top:4px}
-.h{max-height:0;overflow:hidden;opacity:0;font-size:13px;transition:max-height .25s,opacity .25s;white-space:nowrap}
+.h{max-height:0;overflow:hidden;opacity:0;font-size:13px;color:var(--mute);transition:max-height .25s,opacity .25s;white-space:nowrap}
 .c:hover .h,.c.open .h{max-height:40px;opacity:1;margin-top:6px}
-.c.some{background:var(--tint);color:var(--tintink)}.c.some .n{color:var(--tintink)}
-.c.full{background:var(--wine);color:#fff}.c.full .n,.c.full .hol{color:#fff}
+.c.some .n{color:var(--ink)}
+.c.full{background:var(--violet)}.c.full .n,.c.full .hol,.c.full .l,.c.full .h{color:#fff}
 .c.today{box-shadow:0 0 0 2px var(--ink)}
 .c.past{opacity:.32}
 .c:hover{transform:translateY(-2px)}
-.nt{position:absolute;top:-38px;width:84px;height:40px;pointer-events:none;color:var(--wine);text-align:center}
+.nt{position:absolute;top:-38px;width:84px;height:40px;pointer-events:none;color:var(--red);text-align:center}
 .nt.out{right:calc(-42px - var(--gap)/2)}
 .nt.in{left:calc(-42px - var(--gap)/2)}
 .nt svg{position:absolute;left:0;bottom:0;width:84px;height:26px;overflow:visible}
-.nt b{position:absolute;left:0;right:0;top:-6px;font:italic 500 14px "Cormorant Garamond",Georgia,serif;white-space:nowrap}
+.nt b{position:absolute;left:-30px;right:-30px;top:-6px;font:italic 500 14px "Cormorant Garamond",Georgia,serif;white-space:nowrap}
 .nt.void svg{opacity:.75}
-.nt i{font-style:normal}
+.nt i{font-style:normal;font-size:15px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nt i{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}}
 :root[data-theme=dark] .nt i{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}
 @media(prefers-reduced-motion:reduce){.c,.h{transition:none}.c:hover{transform:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <!-- arrowhead turns with the end of each arc (orient=auto), so tip and line meet at one angle -->
+ <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+  <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--red)"/></marker>
+</defs></svg>
 <div class="wrap"><div class="cal" id="cal">
+ <div class="top"><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
  <div class="head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
  <div id="rows"></div>
 </div></div>
@@ -60,46 +76,78 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 {
 const INLINE = /*DATA*/null;
 const MO = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const NIGHT = {full: "<i>🖤</i>", early: "Early Bird", late: "Late Night Cuddles"};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const arc = (kind) => {
-  // gentle bridge: rises from one day and lands on the next; "void" variants start or end in empty margin
-  const head = '<path d="M71 15 l6 4 l-7 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-  if (kind === "in") return `<svg viewBox="0 0 84 26"><path d="M8 6 C 30 0, 56 4, 74 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/>${head}</svg>`;
-  if (kind === "void") return `<svg viewBox="0 0 84 26"><path d="M8 22 C 26 2, 56 0, 78 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 4" stroke-linecap="round"/><path d="M73 4 l6 4 l-6 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  return `<svg viewBox="0 0 84 26"><path d="M8 22 C 26 0, 56 0, 74 19" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>${head}</svg>`;
+  const p = (d, dash) => `<svg viewBox="0 0 84 26"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"${dash ? ' stroke-dasharray="2 4"' : ""} marker-end="url(#ah)"/></svg>`;
+  if (kind === "in") return p("M8 6 C 30 0, 54 2, 75 19", true);      // from the margin into Monday
+  if (kind === "void") return p("M8 22 C 26 2, 54 0, 79 9", true);   // Sunday into the margin
+  return p("M8 22 C 26 0, 54 0, 75 19");
 };
-const draw = (DATA) => {
-const days = (DATA && DATA.days) || [];
-const rows = [];
-for (let r = 0; r < 3; r++) {
-  const cells = [];
-  for (let c = 0; c < 7; c++) {
-    const i = r * 7 + c, d = days[i]; if (!d) continue;
-    const [y, m, dd] = d.date.split("-").map(Number);
-    const full = d.labels.includes("Den ganzen Tag");
-    const cls = ["c", full ? "full" : d.labels.length ? "some" : "", d.today ? "today" : "", d.past ? "past" : ""].join(" ");
-    const month = (i === 0 || dd === 1) ? `<small>${MO[m - 1]}</small>` : "";
-    const next = days[i + 1];
-    let marks = "";
-    if (c === 0 && d.night) marks += `<div class="nt in">${arc("in")}</div>`;
-    if (next && next.night) marks += `<div class="nt out${c === 6 ? " void" : ""}"><b>Nacht <i>🖤</i></b>${arc(c === 6 ? "void" : "out")}</div>`;
-    cells.push(`<div class="${cls}" tabindex="0">
-      ${marks}
-      <div class="n">${dd}${month}</div>
-      ${d.holiday ? `<div class="hol">${esc(d.holiday)}</div>` : ""}
-      <div class="l">${d.labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>
-      ${d.hours.length ? `<div class="h">${d.hours.map(esc).join(" · ")} Uhr</div>` : ""}
-    </div>`);
+let DATA = INLINE;
+const KEY = "unsere-zeit-kalender";
+const chosen = () => {
+  const all = (DATA && DATA.sources) || [];
+  let sel; try { sel = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  sel = Array.isArray(sel) ? all.filter(n => sel.includes(n)) : [];
+  // new calendars (e.g. a newly shared one) start switched on
+  let seen; try { seen = JSON.parse(localStorage.getItem(KEY + "-seen")) || []; } catch (e) { seen = []; }
+  all.forEach(n => { if (!seen.includes(n) && !sel.includes(n)) sel.push(n); });
+  return sel.length ? sel : all;
+};
+const picker = () => {
+  const all = (DATA && DATA.sources) || [], sel = chosen();
+  document.getElementById("picksum").textContent = sel.join(" · ");
+  document.getElementById("picklist").innerHTML = all.map(n =>
+    `<label><input type="checkbox" value="${esc(n)}"${sel.includes(n) ? " checked" : ""}>${esc(n)}</label>`).join("");
+};
+document.getElementById("picklist").addEventListener("change", e => {
+  const all = DATA.sources;
+  const sel = [...document.querySelectorAll("#picklist input:checked")].map(x => x.value);
+  if (!sel.length) { e.target.checked = true; return; }     // at least one calendar
+  localStorage.setItem(KEY, JSON.stringify(sel));
+  localStorage.setItem(KEY + "-seen", JSON.stringify(all));
+  draw();
+});
+document.addEventListener("click", e => { const p = document.getElementById("pick"); if (p.open && !p.contains(e.target)) p.open = false; });
+const draw = () => {
+  picker();
+  const all = (DATA && DATA.sources) || [], sel = chosen();
+  const mask = all.reduce((m, n, k) => sel.includes(n) ? m | (1 << k) : m, 0);
+  const days = ((DATA && DATA.days) || []).map(d => {
+    const [labels, hours, night] = (d.v && d.v[mask]) || [[], [], null];
+    return {...d, labels, hours, night};
+  });
+  const rows = [];
+  for (let r = 0; r < 3; r++) {
+    const cells = [];
+    for (let c = 0; c < 7; c++) {
+      const i = r * 7 + c, d = days[i]; if (!d) continue;
+      const [y, m, dd] = d.date.split("-").map(Number);
+      const full = d.labels.includes("Ganztag");
+      const cls = ["c", full ? "full" : d.labels.length ? "some" : "", d.today ? "today" : "", d.past ? "past" : ""].join(" ");
+      const month = (i === 0 || dd === 1) ? `<small>${MO[m - 1]}</small>` : "";
+      const next = days[i + 1];
+      let marks = "";
+      if (c === 0 && d.night) marks += `<div class="nt in">${arc("in")}</div>`;
+      if (next && next.night) marks += `<div class="nt out${c === 6 ? " void" : ""}"><b>${NIGHT[next.night] || ""}</b>${arc(c === 6 ? "void" : "out")}</div>`;
+      cells.push(`<div class="${cls}" tabindex="0">
+        ${marks}
+        <div class="n">${dd}${month}</div>
+        ${d.holiday ? `<div class="hol">${esc(d.holiday)}</div>` : ""}
+        <div class="l">${d.labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>
+        ${d.hours.length ? `<div class="h">${d.hours.map(esc).join(" · ")} Uhr</div>` : ""}
+      </div>`);
+    }
+    rows.push(`<div class="row">${cells.join("")}</div>`);
   }
-  rows.push(`<div class="row">${cells.join("")}</div>`);
-}
-document.getElementById("rows").innerHTML = rows.join("");
-if (DATA) document.getElementById("cal").title = "Stand " + DATA.updated;
+  document.getElementById("rows").innerHTML = rows.join("");
+  if (DATA) document.getElementById("cal").title = "Stand " + DATA.updated;
 };
-draw(INLINE);
+draw();
 // the page itself is cached up to 10 min by GitHub; data.json with a fresh query is not
 fetch("data.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : null)
-  .then(d => { if (d && (!INLINE || d.updated !== INLINE.updated)) draw(d); }).catch(() => {});
+  .then(d => { if (d && (!INLINE || d.updated !== INLINE.updated)) { DATA = d; draw(); } }).catch(() => {});
 document.getElementById("rows").addEventListener("click", e => {
   const c = e.target.closest(".c"); if (!c) return;
   const was = c.classList.contains("open");
