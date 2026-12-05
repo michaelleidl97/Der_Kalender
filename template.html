@@ -20,10 +20,11 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui,sans-serif}
-.wrap{overflow-x:auto;padding:clamp(14px,3vw,36px) 0 40px}
-.cal{--gap:30px;position:relative;width:max(760px,min(1080px,100%));margin:0 auto;padding:0 64px}
-.top{display:flex;justify-content:flex-end;margin-bottom:14px}
-.pick{position:relative;font:500 13px Jost,sans-serif;color:var(--mute)}
+.box{margin:clamp(10px,3vw,36px) auto;width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));border:1.5px solid light-dark(#000,var(--ink));background:transparent;padding:clamp(12px,2.5vw,28px) clamp(8px,2vw,24px) clamp(18px,3vw,36px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 12px;margin-bottom:clamp(14px,3vw,24px)}
+h1{margin:0;font:600 clamp(26px,6vw,40px)/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.01em;white-space:nowrap}
+.cal{--gap:30px;position:relative;width:760px;margin:0 auto;padding:0 64px}
+.pick{position:relative;margin-left:auto;font:500 12px Jost,sans-serif;color:var(--mute)}
 .pick summary{list-style:none;cursor:pointer;padding:6px 12px;border:1px solid var(--line);border-radius:999px;user-select:none}
 .pick summary::-webkit-details-marker{display:none}
 .pick summary::after{content:"";display:inline-block;width:6px;height:6px;margin-left:9px;vertical-align:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
@@ -38,14 +39,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 .c{position:relative;min-height:128px;border-radius:14px;background:var(--cell);padding:12px;display:flex;flex-direction:column;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
 .n{font:600 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
 .n small{font:500 13px Jost,sans-serif;margin-left:6px;vertical-align:4px}
-.hol{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
+.hol{font-size:9.5px;line-height:1.15;margin-top:3px;opacity:.6;color:var(--mute);letter-spacing:.01em}
 .l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif}
 .l span{display:block}.l span+span{margin-top:4px}
-.h{max-height:0;overflow:hidden;opacity:0;font-size:13px;color:var(--mute);transition:max-height .25s,opacity .25s;white-space:nowrap}
-.c:hover .h{max-height:40px;opacity:1;margin-top:6px}
+.h{max-height:0;overflow:hidden;opacity:0;font-size:13px;line-height:1.25;color:var(--mute);transition:max-height .25s,opacity .25s}
+.h span{display:block;white-space:nowrap}
+.c:hover .h{max-height:80px;opacity:1;margin-top:6px}
 .c.some{background:var(--light)}.c.some .n,.c.some .l{color:var(--lightink)}.c.some .h{color:var(--lightink);opacity:.75}
 .c.eve{background:var(--red)}.c.full{background:var(--violet)}
-.c.eve .n,.c.eve .hol,.c.eve .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}
+.c.eve .n,.c.eve .hol,.c.eve .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}.c.some .hol{color:var(--lightink)}
 .c.eve .h,.c.full .h{color:rgb(255 255 255/.78)}
 .c.today{box-shadow:0 0 0 2px var(--ink)}
 .c.past{opacity:.35;filter:grayscale(1)}
@@ -68,8 +70,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
   <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--arc)"/></marker>
 </defs></svg>
-<div class="wrap"><div class="cal" id="cal">
- <div class="top"><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
+<div class="box" id="box">
+ <div class="top"><h1>Der Kalender</h1><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
+ <div class="cal" id="cal">
  <div class="head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
  <div id="rows"></div>
 </div></div>
@@ -88,6 +91,14 @@ const arc = (kind) => {
   return p("M8 22 C 26 0, 54 0, 75 19");
 };
 let DATA = INLINE;
+const fit = () => {
+  const box = document.getElementById("box"), cal = document.getElementById("cal"), cs = getComputedStyle(box);
+  const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const w = Math.max(760, Math.min(1080, avail));
+  cal.style.width = w + "px";
+  cal.style.zoom = Math.min(1, avail / w);
+};
+fit(); addEventListener("resize", fit);
 const KEY = "unsere-zeit-kalender";
 const chosen = () => {
   const all = (DATA && DATA.sources) || [];
@@ -140,7 +151,7 @@ const draw = () => {
         <div class="n">${dd}${month}</div>
         ${d.holiday ? `<div class="hol">${esc(d.holiday)}</div>` : ""}
         <div class="l">${d.labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>
-        ${d.hours.length ? `<div class="h">${d.hours.map(esc).join(" · ")} Uhr</div>` : ""}
+        ${d.hours.length ? `<div class="h">${d.hours.map(h => `<span>${esc(h)}</span>`).join("")}</div>` : ""}
       </div>`);
     }
     rows.push(`<div class="row">${cells.join("")}</div>`);
