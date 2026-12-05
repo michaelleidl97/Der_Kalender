@@ -2,7 +2,7 @@ name: Unsere Zeit aktualisieren
 
 on:
   schedule:
-    - cron: "*/15 * * * *"   # alle 15 Minuten (GitHub startet oft ein paar Minuten später)
+    - cron: "*/15 * * * *"   # nur Fallback, falls die Kette (Job "next") abreißt
   workflow_dispatch:
   push:
     branches: [main]
@@ -45,3 +45,15 @@ jobs:
         uses: actions/deploy-pages@v4
       # keeps the schedule alive (GitHub pauses cron jobs after 60 quiet days)
       - uses: liskin/gh-workflow-keepalive@v1
+
+  # GitHub's cron is best-effort and often skips hours, so each run starts the next one itself.
+  # Only one chain survives: a newer run cancels the older one (concurrency above).
+  next:
+    needs: build
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 300
+      - run: gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
