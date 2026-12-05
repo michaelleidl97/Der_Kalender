@@ -1,0 +1,5 @@
+requests>=2.31
+icalendar>=5.0
+recurring-ical-events>=3.0
+caldav>=1.4
+holidays>=0.50

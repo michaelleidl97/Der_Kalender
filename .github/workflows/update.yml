@@ -1,0 +1,47 @@
+name: Unsere Zeit aktualisieren
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"   # alle 15 Minuten (GitHub startet oft ein paar Minuten später)
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Kalender lesen und Seite bauen
+        env:
+          ICS_URLS: ${{ secrets.ICS_URLS }}
+          ICLOUD_USER: ${{ secrets.ICLOUD_USER }}
+          ICLOUD_APP_PW: ${{ secrets.ICLOUD_APP_PW }}
+          ICLOUD_CALENDARS: ${{ secrets.ICLOUD_CALENDARS }}
+        run: python gen.py > /dev/null
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4
+      # keeps the schedule alive (GitHub pauses cron jobs after 60 quiet days)
+      - uses: liskin/gh-workflow-keepalive@v1
