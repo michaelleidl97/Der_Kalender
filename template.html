@@ -10,13 +10,13 @@
 <style>
 /* VOICE: tender, classic, quiet
    IDEA: a pocket calendar two people share; nights are little bridges from one day to the next
-   PICTURE: 3 × 7 grid on white and grey, free time written in deep red, whole free days in violet
+   PICTURE: 3 × 7 grid; free time fills bordeaux, whole free days violet, busy days stay grey
    COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Cormorant Garamond + Jost
    LAYOUT: calendar picker top right, weekday header, three week rows, nights arc between cells */
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#111012);--ink:light-dark(#1d1a1b,#f1eeee);--mute:light-dark(#8b8687,#8c8687);
  --cell:light-dark(#f1f0f0,#1c1a1b);--line:light-dark(#e3e0e0,#2c292a);
- --red:light-dark(#8e0f22,#d02a45);--violet:light-dark(#4c2470,#6e3ba3)}
+ --red:light-dark(#7b1124,#8e1a2e);--arc:light-dark(#7b1124,#d02a45);--violet:light-dark(#4c2470,#5b2d86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui,sans-serif}
@@ -40,16 +40,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 .n{font:600 30px/1 "Cormorant Garamond",Georgia,serif;color:var(--mute)}
 .n small{font:500 13px Jost,sans-serif;margin-left:6px;vertical-align:4px}
 .hol{font-size:12px;color:var(--mute);margin-top:2px;line-height:1.2}
-.l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif;color:var(--red)}
+.l{margin-top:auto;font:italic 500 19px/1.12 "Cormorant Garamond",Georgia,serif}
 .l span{display:block}.l span+span{margin-top:4px}
 .h{max-height:0;overflow:hidden;opacity:0;font-size:13px;color:var(--mute);transition:max-height .25s,opacity .25s;white-space:nowrap}
 .c:hover .h,.c.open .h{max-height:40px;opacity:1;margin-top:6px}
-.c.some .n{color:var(--ink)}
-.c.full{background:var(--violet)}.c.full .n,.c.full .hol,.c.full .l,.c.full .h{color:#fff}
+.c.some{background:var(--red)}.c.full{background:var(--violet)}
+.c.some .n,.c.some .hol,.c.some .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}
+.c.some .h,.c.full .h{color:rgb(255 255 255/.78)}
 .c.today{box-shadow:0 0 0 2px var(--ink)}
 .c.past{opacity:.32}
 .c:hover{transform:translateY(-2px)}
-.nt{position:absolute;top:-38px;width:84px;height:40px;pointer-events:none;color:var(--red);text-align:center}
+.nt{position:absolute;top:-38px;width:84px;height:40px;pointer-events:none;color:var(--arc);text-align:center}
 .nt.out{right:calc(-42px - var(--gap)/2)}
 .nt.in{left:calc(-42px - var(--gap)/2)}
 .nt svg{position:absolute;left:0;bottom:0;width:84px;height:26px;overflow:visible}
@@ -65,7 +66,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Jost,system-ui
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <!-- arrowhead turns with the end of each arc (orient=auto), so tip and line meet at one angle -->
  <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-  <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--red)"/></marker>
+  <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--arc)"/></marker>
 </defs></svg>
 <div class="wrap"><div class="cal" id="cal">
  <div class="top"><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
