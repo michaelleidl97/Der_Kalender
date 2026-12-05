@@ -6,74 +6,76 @@
 <meta name="robots" content="noindex">
 <title>Unsere Zeit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 /* VOICE: tender, classic, quiet
-   IDEA: a pocket calendar two people share; nights are little bridges from one day to the next
-   PICTURE: 3 × 7 grid; whole free evenings bordeaux, whole free days violet, other free time palest red, busy grey
-   COLOUR and TYPE: white, greys, near-black, one deep red, one violet; Inter only, clean and bold like a printed wall calendar
-   LAYOUT: calendar picker top right, weekday header, three week rows, nights arc between cells */
-:root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#111012);--ink:light-dark(#1d1a1b,#f1eeee);--mute:light-dark(#8b8687,#8c8687);
- --cell:light-dark(#f1f0f0,#1c1a1b);--line:light-dark(#e3e0e0,#2c292a);
- --red:light-dark(#7b1124,#8e1a2e);--arc:light-dark(#7b1124,#d02a45);--light:light-dark(#fbe9ea,#361a1e);--lightink:light-dark(#7b1124,#f1c7cd);--violet:light-dark(#4c2470,#5b2d86)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+   IDEA: a pocket calendar two people share; nights are little golden bridges from one day to the next
+   PICTURE: 3 x 7 grid on warm cream paper with blush watercolour corners; whole free evenings bordeaux,
+            whole free days plum, other free time blush, nothing free plain cream
+   COLOUR and TYPE: cream, blush, bordeaux, plum, antique gold; Cormorant Garamond (title, numbers) + EB Garamond
+   LAYOUT: centred title with gold rule and heart, picker under it, weekday header, three week rows, small arcs between cells */
+:root{color-scheme:light;--ink:#5a1424;--mute:#9a7f78;--paper:#fbf5ee;--blush:#f6d7d4;--bord1:#8b1b2e;--bord2:#5c0e1d;
+ --plum1:#5e2b5c;--plum2:#3e1a42;--gold:#b48a3c;--goldl:#d8b773;--edge:rgba(180,138,60,.45)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Inter",system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.box{margin:clamp(10px,3vw,36px) auto;width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));padding:0 0 clamp(18px,3vw,36px)}
-.top{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:10px 12px;margin-bottom:clamp(14px,3vw,24px)}
-.hd{width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)));margin:clamp(18px,4vw,40px) auto 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 12px}
-h1{margin:0;white-space:nowrap;font:800 clamp(24px,6vw,38px)/1 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;text-transform:uppercase}
-.hd+.box{margin-top:clamp(14px,3vw,24px)}
-.fit{position:relative;overflow:hidden}
+html{background:#f6ebe2}
+body{margin:0;min-height:100vh;display:flow-root;overflow-x:hidden;color:var(--ink);font:15px/1.4 "EB Garamond",Georgia,serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;
+ background:radial-gradient(ellipse 60% 45% at 100% 0%,rgba(212,140,152,.32),transparent 70%),
+  radial-gradient(ellipse 55% 40% at 0% 100%,rgba(205,128,144,.28),transparent 70%),
+  radial-gradient(ellipse 40% 30% at 0% 0%,rgba(225,180,160,.25),transparent 70%),
+  linear-gradient(180deg,#fbf3ec,#f6e8e0)}
+.hd{width:min(1180px,calc(100% - 24px));margin:clamp(18px,4vw,40px) auto 0;text-align:center}
+h1{margin:0 auto;display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,22px);
+ font:600 clamp(36px,9vw,60px)/1 "Cormorant Garamond",Georgia,serif;color:var(--ink);letter-spacing:.005em;white-space:nowrap}
+h1::before,h1::after{content:"";flex:1;max-width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+h1::after{background:linear-gradient(270deg,transparent,var(--gold))}
+.orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px auto 0;color:var(--gold)}
+.orn::before,.orn::after{content:"";width:min(90px,18vw);height:1px;background:var(--gold);opacity:.7}
+.box{margin:clamp(14px,3vw,24px) auto clamp(18px,3vw,36px);width:min(1180px,calc(100% - 2*clamp(10px,3vw,36px)))}
+.fit{position:relative}
 .cal{--gap:26px;position:relative;width:840px;margin:0 auto;padding:0 54px;transform-origin:0 0}
-.pick{position:relative;margin-left:auto;font:500 12px "Inter",system-ui,-apple-system,sans-serif;color:var(--mute)}
-.pick summary{list-style:none;cursor:pointer;padding:5px 10px;font-size:11px;border:1px solid var(--line);border-radius:999px;user-select:none}
+.pick{position:relative;display:inline-block;margin-top:10px;font:400 12px "EB Garamond",Georgia,serif;color:var(--mute)}
+.pick summary{list-style:none;cursor:pointer;padding:3px 11px;border:1px solid var(--edge);border-radius:999px;user-select:none;background:rgba(251,245,238,.6)}
 .pick summary::-webkit-details-marker{display:none}
-.pick summary::after{content:"";display:inline-block;width:6px;height:6px;margin-left:9px;vertical-align:2px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.pick summary::after{content:"";display:inline-block;width:5px;height:5px;margin-left:8px;vertical-align:2px;border:solid currentColor;border-width:0 1.2px 1.2px 0;transform:rotate(45deg)}
 .pick[open] summary{color:var(--ink)}
-.pick .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:5;min-width:100%;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgb(0 0 0/.12)}
-.pick label{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:var(--ink);white-space:nowrap;cursor:pointer}
-.pick label:hover{background:var(--cell)}
-.pick input{accent-color:var(--red);margin:0}
+.pick .menu{position:absolute;left:50%;transform:translateX(-50%);top:calc(100% + 6px);z-index:5;padding:6px;background:var(--paper);border:1px solid var(--edge);border-radius:12px;box-shadow:0 8px 24px rgb(90 20 36/.14);text-align:left}
+.pick label{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:8px;color:var(--ink);white-space:nowrap;cursor:pointer;font-size:14px}
+.pick label:hover{background:var(--blush)}
+.pick input{accent-color:var(--bord1);margin:0}
 .head,.row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:var(--gap)}
-.head{padding-bottom:10px;border-bottom:1px solid var(--line);font:600 12px "Inter",system-ui,-apple-system,sans-serif;color:var(--ink);text-align:center;letter-spacing:.06em;text-transform:uppercase}
-.row{margin-top:42px}
-.c{position:relative;min-height:118px;border-radius:10px;background:var(--cell);padding:9px 8px;display:flex;flex-direction:column;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
-.n{font:700 22px/1 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.02em;color:var(--mute)}
-.n small{font:600 10px "Inter",system-ui,-apple-system,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-left:4px;vertical-align:3px}
-.hol{font-size:9px;font-weight:500;line-height:1.15;margin-top:3px;opacity:.6;color:var(--mute);letter-spacing:.01em}
-.l{margin-top:auto;font:600 12.5px/1.2 "Inter",system-ui,-apple-system,sans-serif;letter-spacing:-.01em;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
-.l span{display:block}.l span+span{margin-top:4px}
-.h{max-height:0;overflow:hidden;opacity:0;font-size:11.5px;font-weight:500;line-height:1.25;color:var(--mute);transition:max-height .25s,opacity .25s}
+.head{font:600 21px "Cormorant Garamond",Georgia,serif;color:var(--ink);text-align:center}
+.row{margin-top:30px}
+.c{position:relative;min-height:112px;border-radius:10px;background:var(--paper);border:1px solid var(--edge);box-shadow:0 2px 7px rgb(90 20 36/.10);
+ padding:8px 5px 9px;display:flex;flex-direction:column;align-items:center;text-align:center;cursor:default;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline:none;transition:transform .2s}
+.n{font:600 27px/1 "Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums;color:var(--ink)}
+.mo{font-size:11px;line-height:1.1;margin-top:1px;color:var(--ink);opacity:.8}
+.hol{font:italic 400 9px/1.15 "EB Garamond",Georgia,serif;margin-top:2px;opacity:.65}
+.l{margin-top:auto;font:italic 400 14px/1.08 "EB Garamond",Georgia,serif;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+.l span{display:block}.l span+span{margin-top:3px}
+.h{max-height:0;overflow:hidden;opacity:0;font-size:11.5px;line-height:1.2;font-variant-numeric:lining-nums;transition:max-height .25s,opacity .25s}
 .h span{display:block;white-space:nowrap}
-.c:hover .h{max-height:80px;opacity:1;margin-top:6px}
-.c.some{background:var(--light)}.c.some .n,.c.some .l{color:var(--lightink)}.c.some .h{color:var(--lightink);opacity:.75}
-.c.eve{background:var(--red)}.c.full{background:var(--violet)}
-.c.eve .n,.c.eve .hol,.c.eve .l,.c.full .n,.c.full .hol,.c.full .l{color:#fff}.c.some .hol{color:var(--lightink)}
-.c.eve .h,.c.full .h{color:rgb(255 255 255/.78)}
-.c.today{box-shadow:0 0 0 2px var(--ink)}
-.c.past{opacity:.35;filter:grayscale(1)}
+.c:hover .h{max-height:80px;opacity:.85;margin-top:4px}
+.c.some{background:linear-gradient(160deg,#f9e1de,var(--blush))}
+.c.eve{background:linear-gradient(160deg,var(--bord1),var(--bord2));border-color:rgba(216,183,115,.55)}
+.c.full{background:linear-gradient(160deg,var(--plum1),var(--plum2));border-color:rgba(216,183,115,.55)}
+.c.eve,.c.full{color:#fdf2ea}.c.eve .n,.c.full .n,.c.eve .mo,.c.full .mo{color:#fdf2ea}
+.c.today{box-shadow:0 0 0 2px var(--gold),0 2px 7px rgb(90 20 36/.18)}
+.c.past{opacity:.45;filter:saturate(.3)}
 .c:hover{transform:translateY(-2px)}
-.nt{position:absolute;top:-38px;width:84px;height:40px;pointer-events:none;color:var(--arc);text-align:center}
-.nt.out{right:calc(-42px - var(--gap)/2)}
-.nt.in{left:calc(-42px - var(--gap)/2)}
-.nt svg{position:absolute;left:0;bottom:0;width:84px;height:26px;overflow:visible}
-.nt b{position:absolute;left:-30px;right:-30px;top:-6px;font:500 11px "Inter",system-ui,-apple-system,sans-serif;white-space:nowrap}
-.nt.void svg{opacity:.75}
-.nt i{font-style:normal;font-size:15px}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nt i{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}}
-:root[data-theme=dark] .nt i{filter:drop-shadow(0 0 1.5px rgba(255,255,255,.85))}
+.nt{position:absolute;pointer-events:none;color:var(--gold)}
+.nt>svg{display:block;overflow:visible}
+.nt b{position:absolute;left:-40px;right:-40px;bottom:calc(100% - 4px);text-align:center;font:italic 400 11px/1 "EB Garamond",Georgia,serif;white-space:nowrap}
+.nt.void svg,.nt.in svg{opacity:.8}
 @media(prefers-reduced-motion:reduce){.c,.h{transition:none}.c:hover{transform:none}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
- <!-- arrowhead turns with the end of each arc (orient=auto), so tip and line meet at one angle -->
- <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
-  <path d="M0 1 L9 5 L0 9 L2.6 5 Z" style="fill:var(--arc)"/></marker>
+ <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto">
+  <path d="M0 1 L9 5 L0 9 L2.6 5 Z" fill="#b48a3c"/></marker>
+ <symbol id="heart" viewBox="0 0 24 22"><path d="M12 21.5S3.6 16 1.4 11C-.5 6.6 2.3 1.5 6.8 1.5c2.4 0 4 1.3 5.2 3.1 1.2-1.8 2.8-3.1 5.2-3.1 4.5 0 7.3 5.1 5.4 9.5C20.4 16 12 21.5 12 21.5z" fill="currentColor"/></symbol>
 </defs></svg>
-<div class="hd"><h1>Der Kalender</h1><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
+<div class="hd"><h1>Der Kalender</h1><div class="orn"><svg width="13" height="12"><use href="#heart"/></svg></div><details class="pick" id="pick"><summary id="picksum"></summary><div class="menu" id="picklist"></div></details></div>
 <div class="box" id="box">
  <div class="fit" id="fit"><div class="cal" id="cal">
  <div class="head"><div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div></div>
@@ -82,28 +84,33 @@ h1{margin:0;white-space:nowrap;font:800 clamp(24px,6vw,38px)/1 "Inter",system-ui
 <script>
 {
 const INLINE = /*DATA*/null;
-const MO = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+const MO = ["Jänner","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 // labels whose free time runs from ≤17:30 to midnight = a whole evening
 const EVE = ["Ganzer Abend", "Ab Nachmittag", "Ab frühem Nachmittag", "Ab Mittag", "Ab Vormittag"];
-const NIGHT = {full: "<i>🖤</i>", early: "Early Bird", late: "Late Night Cuddles"};
+const NIGHT = {full: '<svg width="10" height="9" style="vertical-align:-1px"><use href="#heart"/></svg>', early: "Early Bird", late: "Late Night Cuddles"};
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// small arc from 2/3 along the top edge of one day to 1/3 along the next (px, from the real cell width)
+const GAP = 26, PAD = 54, H = 11;
+let CW = 70;
 const arc = (kind) => {
-  const p = (d, dash) => `<svg viewBox="0 0 84 26"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"${dash ? ' stroke-dasharray="2 4"' : ""} marker-end="url(#ah)"/></svg>`;
-  if (kind === "in") return p("M8 6 C 30 0, 54 2, 75 19", true);      // from the margin into Monday
-  if (kind === "void") return p("M8 22 C 26 2, 54 0, 79 9", true);   // Sunday into the margin
-  return p("M8 22 C 26 0, 54 0, 75 19");
+  const S = CW / 3 + GAP + CW / 3, dash = kind !== "out";
+  const left = kind === "in" ? -(GAP + CW / 3) : CW * 2 / 3;
+  return `<div class="nt ${kind}" style="left:${left}px;top:${-H - 1}px;width:${S}px">%B%<svg width="${S}" height="${H}"><path d="M1.5 ${H} Q ${S / 2} ${-H * 0.55} ${S - 2} ${H - 0.5}" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"${dash ? ' stroke-dasharray="1.5 3.5"' : ""} marker-end="url(#ah)"/></svg></div>`;
 };
 let DATA = INLINE;
-const fit = () => {
-  const box = document.getElementById("box"), cal = document.getElementById("cal"), cs = getComputedStyle(box);
-  const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-  const w = Math.max(840, Math.min(1080, avail)), z = Math.min(1, avail / w);
+// lay the calendar out at >= 840 px and scale it down to the screen (transform: CSS zoom inflates text on iOS)
+let Z = 1;
+const layout = () => {
+  const box = document.getElementById("box"), cal = document.getElementById("cal");
+  const avail = box.clientWidth, w = Math.max(840, Math.min(1080, avail));
+  Z = Math.min(1, avail / w);
   cal.style.width = w + "px";
-  cal.style.transform = z < 1 ? `scale(${z})` : "";
-  cal.style.margin = z < 1 ? "0" : "0 auto";
-  document.getElementById("fit").style.height = cal.offsetHeight * z + "px";
+  cal.style.transform = Z < 1 ? `scale(${Z})` : "";
+  cal.style.margin = Z < 1 ? "0" : "0 auto";
+  CW = (w - 2 * PAD - 6 * GAP) / 7;
 };
-addEventListener("resize", fit);
+const fit = () => { document.getElementById("fit").style.height = document.getElementById("cal").offsetHeight * Z + "px"; };
+addEventListener("resize", () => draw());
 if (document.fonts) document.fonts.ready.then(fit);
 const KEY = "unsere-zeit-kalender";
 const chosen = () => {
@@ -131,6 +138,7 @@ document.getElementById("picklist").addEventListener("change", e => {
 });
 document.addEventListener("click", e => { const p = document.getElementById("pick"); if (p.open && !p.contains(e.target)) p.open = false; });
 const draw = () => {
+  layout();
   picker();
   const all = (DATA && DATA.sources) || [], sel = chosen();
   const mask = all.reduce((m, n, k) => sel.includes(n) ? m | (1 << k) : m, 0);
@@ -147,14 +155,13 @@ const draw = () => {
       const full = d.labels.includes("Ganztag");
       const eve = d.labels.some(l => EVE.includes(l));
       const cls = ["c", full ? "full" : eve ? "eve" : d.labels.length ? "some" : "", d.today ? "today" : "", d.past ? "past" : ""].join(" ");
-      const month = (i === 0 || dd === 1) ? `<small>${MO[m - 1]}</small>` : "";
       const next = days[i + 1];
       let marks = "";
-      if (c === 0 && d.night) marks += `<div class="nt in">${arc("in")}</div>`;
-      if (next && next.night) marks += `<div class="nt out${c === 6 ? " void" : ""}"><b>${NIGHT[next.night] || ""}</b>${arc(c === 6 ? "void" : "out")}</div>`;
+      if (c === 0 && d.night) marks += arc("in").replace("%B%", "");
+      if (next && next.night) marks += arc(c === 6 ? "void" : "out").replace("%B%", `<b>${NIGHT[next.night] || ""}</b>`);
       cells.push(`<div class="${cls}">
         ${marks}
-        <div class="n">${dd}${month}</div>
+        <div class="n">${dd}</div><div class="mo">${MO[m - 1]}</div>
         ${d.holiday ? `<div class="hol">${esc(d.holiday)}</div>` : ""}
         <div class="l">${d.labels.map(l => `<span>${esc(l)}</span>`).join("")}</div>
         ${d.hours.length ? `<div class="h">${d.hours.map(h => `<span>${esc(h)}</span>`).join("")}</div>` : ""}
