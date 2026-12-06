@@ -1,4 +1,4 @@
-name: Unsere Zeit aktualisieren
+name: Der Kalender aktualisieren
 
 on:
   schedule:
